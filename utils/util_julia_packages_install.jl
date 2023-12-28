@@ -3,108 +3,129 @@ and attempt to install it if it is not already installed.
 """
 
 using Pkg
+missing_pkgs = []
+
+println("Checking for required packages:")
 
 try 
 
+    println("\tChecking for DataFrames...")
     using DataFrames
 catch ArgumentError
-    println("DataFrames not found, installing...")
-    Pkg.add("DataFrames")
+    push!(missing_pkgs, "DataFrames")
 
 end
 
 try
 
+    println("\tChecking for CSV...")
     using CSV
 catch ArgumentError
-    println("CSV not found, installing...")
-    Pkg.add("CSV")
+    push!(missing_pkgs, "CSV")
 
 end
 
 try
+
+    println("\tChecking for XAM...")
     using XAM
 catch ArgumentError
-    println("XAM not found, installing...")
-    Pkg.add("XAM")
+    push!(missing_pkgs, "XAM")
 
 end
 
 try
+
+    println("\tChecking for StatsBase...")
     using StatsBase
 catch ArgumentError
-    println("StatsBase not found, installing...")
-    Pkg.add("StatsBase")
+    push!(missing_pkgs, "StatsBase")
 
 end
 
 try
+
+    println("\tChecking for ArgParse...")
     using ArgParse
 catch ArgumentError
-    println("ArgParse not found, installing...")
-    Pkg.add("ArgParse")
+    push!(missing_pkgs, "ArgParse")
 
 end
 
 try
 
+    println("\tChecking for MultivariateStats...")
     using MultivariateStats
 catch ArgumentError
-    println("MultivariateStats not found, installing...")
-    Pkg.add("MultivariateStats")
+    push!(missing_pkgs, "MultivariateStats")
 
 end
 
 try
 
+    println("\tChecking for ProgressMeter...")
     using ProgressMeter
 catch ArgumentError
-    println("ProgressMeter not found, installing...")
-    Pkg.add("ProgressMeter")
+    push!(missing_pkgs, "ProgressMeter")
 
 end
 
+# try
+
+#     println("\tChecking for PlotlyJS...")
+#     using PlotlyJS
+# catch ArgumentError
+#     println("PlotlyJS not found. It will be installed when other checks are finished.")
+#     push!(missing_pkgs, "PlotlyJS")
+
+# end
+
 try
 
-    using PlotlyJS
-catch ArgumentError
-    println("PlotlyJS not found, installing...")
-    Pkg.add("PlotlyJS")
-
-end
-
-try
-
+    println("\tChecking for CategoricalArrays...")
     using CategoricalArrays
 catch ArgumentError
-    println("CategoricalArrays not found, installing...")
-    Pkg.add("CategoricalArrays")
+    push!(missing_pkgs, "CategoricalArrays")
 
 end
 
 try
 
+    println("\tChecking for GenomicFeatures...")
     using GenomicFeatures
 catch ArgumentError
-    println("GenomicFeatures not found, installing...")
-    Pkg.add("GenomicFeatures")
+    push!(missing_pkgs, "GenomicFeatures")
 
 end
 
 try
 
+    println("\tChecking for IntervalTrees...")
     using IntervalTrees
 catch ArgumentError
-    println("IntervalTrees not found, installing...")
-    Pkg.add("IntervalTrees")
+    push!(missing_pkgs, "IntervalTrees")
 
 end
 
 try
 
+    println("\tChecking for Arrow...")
     using Arrow
 catch ArgumentError
-    println("Arrow not found, installing...")
-    Pkg.add("Arrow")
+    push!(missing_pkgs, "Arrow")
     
 end
+
+if length(missing_pkgs) == 0
+    println("All required packages found!")
+
+else
+    println("The following packages are missing: ")
+    for pkg in missing_pkgs
+        println(pkg)
+    end
+    println("Installing missing packages...")
+    Pkg.add(missing_pkgs)
+
+end
+
