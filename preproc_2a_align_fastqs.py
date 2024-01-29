@@ -39,7 +39,7 @@ parser.add_argument("fastq_list", help="Path to a list of FASTQ files to be alig
 parser.add_argument("bowtie_index", help="Path to the directory containing the bowtie index files. (base name will be inferred from the first file ending in .bt2)")
 parser.add_argument("-o", "--output_dir", help="Path to directory to which the aligned BAM files be written.\nIf no path is provided, the output will be the current working directory.")
 parser.add_argument("-c", "--cores", type=int, default=1, help="Number of cores to use. Default is 1.")
-parser.add_argument("-p", "--paired_end", action="store_true", help="If provided, the FASTQ files will be assumed to be paired-end.") # <- currently useless
+# parser.add_argument("-p", "--paired_end", action="store_true", help="If provided, the FASTQ files will be assumed to be paired-end.") # <- currently useless
 args = parser.parse_args()
 
 # Set the input and output directories.
