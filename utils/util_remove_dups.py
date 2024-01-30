@@ -18,13 +18,30 @@ import util_misc as misc
 import os
 import argparse
 import subprocess as sp
+import multiprocessing as mp
+import concurrent.futures as cf
 
+# Functions:
+def run_picard(picard_path, output_dir, bam_file):
+    """
+    This function runs picard to mark and remove duplicate reads from a BAM file.
+    """
+    # Get the base name of the file
+    base_name = bam_file.stem
+
+    # Set the input and output file paths
+    input_file = str(bam_file)
+    output_file = os.path.join(output_dir, base_name + "_nodups.bam")
+
+    # Run picard
+    sp.run(["java", "-jar", picard_path, "MarkDuplicates", "--REMOVE_DUPLICATES", "true", "-I", input_file, "-O", output_file, "-M", os.path.join(output_dir,base_name + ".dup_metrics")])
 
 
 # Parse the arguments
 parser = argparse.ArgumentParser()
 parser.add_argument("bam_list", help="Path to directory containing BAM files.")
 parser.add_argument("picard_path", help="Path to picard.jar file.")
+parser.add_argument("-c", "--cores", help="Number of threads to use. Default is 1.", default=1, type=int)
 parser.add_argument("-o", "--output_dir", help="Path to directory to which the BAM files will be written.\nIf no path is provided, the output will be written to the current working directory.")
 args = parser.parse_args()
 
@@ -37,6 +54,15 @@ if args.output_dir:
     output_dir = args.output_dir
 else:
     output_dir = os.getcwd()
+
+# Check that the number of cores is valid
+cores = args.cores
+if cores > mp.cpu_count():
+    print("The number of cores cannot be greater than the number of available cores (" + str(mp.cpu_count()) + ").")
+    exit(1)
+elif cores < 1:
+    print("The number of cores must be at least 1.")
+    exit(1)
 
 # Check that the input bam list, picard.jar executable, and output directory exist
 if not os.path.exists(bam_list):
@@ -75,13 +101,22 @@ with open(bam_list, "r") as f:
 misc.files_exist(bam_files)
 
 # Iterate over the BAM files
-for bam_file in bam_files:
-    # Get the base name of the file
-    base_name = bam_file.stem
+if cores == 1:
+    for bam_file in bam_files:
+        run_picard(picard_path, output_dir, bam_file)
 
-    # Set the input and output file paths
-    input_file = str(bam_file)
-    output_file = os.path.join(output_dir, base_name + "_nodups.bam")
+        # # Get the base name of the file
+        # base_name = bam_file.stem
 
-    # Run picard
-    sp.run(["java", "-jar", picard_path, "MarkDuplicates", "--REMOVE_DUPLICATES", "true", "-I", input_file, "-O", output_file, "-M", os.path.join(output_dir,base_name + ".dup_metrics")])
+        # # Set the input and output file paths
+        # input_file = str(bam_file)
+        # output_file = os.path.join(output_dir, base_name + "_nodups.bam")
+
+        # # Run picard
+        # sp.run(["java", "-jar", picard_path, "MarkDuplicates", "--REMOVE_DUPLICATES", "true", "-I", input_file, "-O", output_file, "-M", os.path.join(output_dir,base_name + ".dup_metrics")])
+
+else:
+    max_workers = cores
+
+    with cf.ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = [executor.submit(run_picard, picard_path, output_dir, bam_file) for bam_file in bam_files]
