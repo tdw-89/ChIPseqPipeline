@@ -120,19 +120,25 @@ if cores == 1:
         # sp.run(["java", "-jar", picard_path, "MarkDuplicates", "--REMOVE_DUPLICATES", "true", "-I", input_file, "-O", output_file, "-M", os.path.join(output_dir,base_name + ".dup_metrics")])
 
 else:
-    max_workers = cores
 
-    # Iterate over batches of BAM files, running 'run_picard' on each batch with one thread per file,
-    # then wait for all threads to finish before moving on to the next batch.
-    with cf.ThreadPoolExecutor(max_workers=max_workers) as executor:
-        for i in range(0, len(bam_files), max_workers):
-            batch = bam_files[i:i+max_workers]
+    # This part doesn't work yet, throws an error:
+    error_msg = "Multiprocessing is not yet supported for this script. Please run with only one thread."
+    raise NotImplementedError(error_msg)
+    
+    
+    # max_workers = cores
 
-            for file in batch:
-                print("===============================Processing: " + str(file))
-            futures = [executor.submit(run_picard, picard_path, output_dir, bam_file) for bam_file in batch]
-            cf.wait(futures)
+    # # Iterate over batches of BAM files, running 'run_picard' on each batch with one thread per file,
+    # # then wait for all threads to finish before moving on to the next batch.
+    # with cf.ThreadPoolExecutor(max_workers=max_workers) as executor:
+    #     for i in range(0, len(bam_files), max_workers):
+    #         batch = bam_files[i:i+max_workers]
 
-            # Inspect the results of the futures
-            for future in futures:
-                print(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n" + future.result() + "\n<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
+    #         for file in batch:
+    #             print("===============================Processing: " + str(file))
+    #         futures = [executor.submit(run_picard, picard_path, output_dir, bam_file) for bam_file in batch]
+    #         cf.wait(futures)
+
+    #         # Inspect the results of the futures
+    #         for future in futures:
+    #             print(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n" + future.result() + "\n<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
