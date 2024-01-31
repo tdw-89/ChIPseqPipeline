@@ -4,6 +4,9 @@ Author: Tom Wolfe
 
 This takes as input a path to a directory containing sorted bam files to index.
 You can also optionally specify the output directory (default is the current working directory). 
+
+REQUIRED SOFTWARE:
+    - samtools (invokable as "samtools")
 """
 
 # Custom library (util_misc.py):

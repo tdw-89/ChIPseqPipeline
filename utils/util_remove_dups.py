@@ -9,6 +9,10 @@ NOTE: The bam files need to be sorted by coordinates (samtools -sort) first.
 The first positional argument is the path to the directory containing the BAM files. 
 The second positional argument is the path to the picard.jar file.
 Can also optionally specify the path to the output directory (with --output_dir).
+
+REQUIRED SOFTWARE:
+    - picard (invokable as "java -jar picard.jar")
+        NOTE: The path to the picard.jar file must be provided as the second positional argument.
 """
 
 # Custom library (util_misc.py):
@@ -118,5 +122,10 @@ if cores == 1:
 else:
     max_workers = cores
 
+    # Iterate over batches of BAM files, running 'run_picard' on each batch with one thread per file,
+    # then wait for all threads to finish before moving on to the next batch.
     with cf.ThreadPoolExecutor(max_workers=max_workers) as executor:
-        futures = [executor.submit(run_picard, picard_path, output_dir, bam_file) for bam_file in bam_files]
+        for i in range(0, len(bam_files), max_workers):
+            batch = bam_files[i:i+max_workers]
+            futures = [executor.submit(run_picard, picard_path, output_dir, bam_file) for bam_file in batch]
+            cf.wait(futures)
