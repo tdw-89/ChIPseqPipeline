@@ -11,15 +11,13 @@ import pandas as pd
 
 # Parse the arguments
 parser = argparse.ArgumentParser()
-parser.add_argument("input_map", help="Path to a table containing the experimental samples (col. 1) and their corresponding input samples (col. 2). NOTE: The table should not contain a header row.")
-parser.add_argument("effective_genome_size", type=int, help="Effective genome size for MACS2")
+parser.add_argument("input_map", help="Path to a table containing the experimental samples (col. 1) and their corresponding input samples (col. 2). NOTE: The table should NOT contain a header row.")
+parser.add_argument("effective_genome_size", type=int, help="Effective genome size for MACS3")
 parser.add_argument("-o", "--output_dir", required=False, help="Path to directory to which the trimmed FASTQ files be written.\nIf no path is provided, the output will be written to the current working directory.")
 parser.add_argument("-x", "--extension", type=int, default=-1, help="Extension size for MACS3. If not set, MACS3 will create a shift size model (default behavior).")
-parser.add_argument("-s", "--simultanous", action="store_true", help="If provided, the Trim Galore jobs will be run simultaneously.")
-parser.add_argument("-p", "--p_val_cutoff", type=float, default=-1, help="P-value cutoff for MACS2. If not provided, default is to use a q-value cutoff of 0.01.")
-parser.add_argument("-q", "--q_val_cutoff", type=float, default=0.01, help="Q-value cutoff for MACS2. Default is to use q-value cutoff of 0.01.")
+parser.add_argument("-p", "--p_val_cutoff", type=float, default=-1, help="P-value cutoff for MACS3. If not provided, default is to use a q-value cutoff of 0.01.")
+parser.add_argument("-q", "--q_val_cutoff", type=float, default=0.01, help="Q-value cutoff for MACS3. Default is to use q-value cutoff of 0.01.")
 parser.add_argument("-k", "--keep_dups", action="store_true", help="If provided, MACS3 will keep all duplicate reads during peak calling.")
-parser.add_argument("--add_options", help="Additional options to pass to Trim Galore (other than --cores and -o).\nNOTE: Options for Trim Galore should be provided as a single string in quotes with a space at the end of the string (otherwise python might view this string as a script argument).")
 args = parser.parse_args()
 
 input_map = args.input_map
