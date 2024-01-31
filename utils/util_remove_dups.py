@@ -127,5 +127,12 @@ else:
     with cf.ThreadPoolExecutor(max_workers=max_workers) as executor:
         for i in range(0, len(bam_files), max_workers):
             batch = bam_files[i:i+max_workers]
+
+            for file in batch:
+                print("===============================Processing: " + str(file))
             futures = [executor.submit(run_picard, picard_path, output_dir, bam_file) for bam_file in batch]
             cf.wait(futures)
+
+            # Inspect the results of the futures
+            for future in futures:
+                print(future.result())
