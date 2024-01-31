@@ -135,4 +135,4 @@ else:
 
             # Inspect the results of the futures
             for future in futures:
-                print(future.result())
+                print(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n" + future.result() + "\n<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
