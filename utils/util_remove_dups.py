@@ -23,7 +23,7 @@ import os
 import argparse
 import subprocess as sp
 import multiprocessing as mp
-import concurrent.futures as cf
+# import concurrent.futures as cf
 
 # Functions:
 def run_picard(picard_path, output_dir, bam_file):
@@ -96,10 +96,15 @@ if not os.path.exists(output_dir):
     exit(1)
 
 # Get the list of BAM files and check that each file exists
+# If the file ends with .bam or .bam.gz, treat 'bam_list' as a single bam file
 bam_files = []
-with open(bam_list, "r") as f:
-    for line in f:
-        bam_files.append(misc.clean_path(line.strip()))
+
+if bam_list.endswith(".bam") or bam_list.endswith(".bam.gz"):
+    bam_files.append(misc.clean_path(bam_list))
+else:
+    with open(bam_list, "r") as f:
+        for line in f:
+            bam_files.append(misc.clean_path(line.strip()))
 
 # Check that the BAM files exist
 misc.files_exist(bam_files)
