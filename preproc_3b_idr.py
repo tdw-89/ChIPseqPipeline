@@ -2,7 +2,7 @@
 Author: Tom Wolfe
   - University of Massachusetts, Lowell
 
-This script takes as input a path to a table file with, with the paths to each peak file in
+This script takes as input a path to a table file with the paths to each peak file in
 each replicate pair. The first replicate in each pair should be in the first column,
 and the second replicate in each pair should be in the second column. There should be no
 header. 
