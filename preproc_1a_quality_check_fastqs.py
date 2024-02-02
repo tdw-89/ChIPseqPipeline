@@ -82,7 +82,7 @@ if args.simultaneous:
 
     # Run FASTQC on each FASTQ file
     print("Running FASTQC on " + str(len(fastq_files)) + " files...")
-    file_str = " ".join([filename for filename in fastq_files])
+    file_str = " ".join([str(filename) for filename in fastq_files])
     os.system("fastqc -o " + output_dir + " --threads " + str(n_cores) + " " + file_str)
 else:
 
