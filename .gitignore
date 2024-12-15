@@ -1,2 +1,4 @@
 .vscode
 .vscode/*
+utils/__pycache__
+utils/__pycache__/*
