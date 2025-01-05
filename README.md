@@ -41,7 +41,6 @@ The repository for the python implementation of IDR doesn't seem to be in active
 i.e.,
 
 `sudo pip install numpy`
-
 `sudo pip install matplotlib`
 
 To install IDR then, clone my forked repository ([here](https://github.com/tdw-89/idr)), then run the setup script again with `sudo`
@@ -49,7 +48,5 @@ To install IDR then, clone my forked repository ([here](https://github.com/tdw-8
 i.e.,
 
 `git clone https://github.com/tdw-89/idr`
-
 `cd idr`
-
 `sudo python setup.py install`
