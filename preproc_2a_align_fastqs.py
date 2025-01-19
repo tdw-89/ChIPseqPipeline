@@ -35,11 +35,11 @@ import multiprocessing as mp
 
 # Parse the arguments
 parser = argparse.ArgumentParser()
-parser.add_argument("fastq_list", help="Path to a list of FASTQ files to be aligned.\nNOTE: The list should contain a list of FASTQ files in one column. If using relative paths, the paths should be relative to the current working directory.")
+parser.add_argument("fastq_list", help="Path to a list of FASTQ files to be aligned.\nNOTE: The list should contain a list of FASTQ files in one column if single-end, two columns with a comma-delimter if paired-end.")
 parser.add_argument("bowtie_index", help="Path to the directory containing the bowtie index files. (base name will be inferred from the first file ending in .bt2)")
 parser.add_argument("-o", "--output_dir", help="Path to directory to which the aligned BAM files be written.\nIf no path is provided, the output will be the current working directory.")
 parser.add_argument("-c", "--cores", type=int, default=1, help="Number of cores to use. Default is 1.")
-# parser.add_argument("-p", "--paired_end", action="store_true", help="If provided, the FASTQ files will be assumed to be paired-end.") # <- currently useless
+parser.add_argument("-p", "--paired_end", action="store_true", help="If provided, the FASTQ files will be assumed to be paired-end.")
 args = parser.parse_args()
 
 # Set the input and output directories.
@@ -92,7 +92,15 @@ for filename in os.listdir(args.bowtie_index):
 fastq_files = []
 with open(fastq_list, "r") as f:
     for line in f:
-        fastq_files.append(misc.clean_path(line.strip()))
+        if args.paired_end:
+            # If paired-end, split each line
+            reads = line.split(',')
+            assert len(reads) == 2, "ERROR: Paired-end FASTQ files were specified, but " + str(len(reads)) + " were found on a line."
+            fastq_files.append(misc.clean_path(reads[0].strip()))
+            fastq_files.append(misc.clean_path(reads[1].strip()))
+        else:
+            # If single-end, read one line at a time
+            fastq_files.append(misc.clean_path(line.strip()))
 
 if DEBUG_MODE:
     misc.print_check_files(fastq_files)
@@ -102,12 +110,26 @@ misc.files_exist(fastq_files)
 # Align the FASTQ files
 for filename in fastq_files:
 
-    file_str = str(filename)
-    output_str = os.path.join(output_dir, str(filename.stem) + ".bam")
+    if args.paired_end:
+        # If paired-end, get the file name without the path
+        file_str1 = str(filename[0])
+        file_str2 = str(filename[1])
+        output_str = os.path.join(output_dir, str(filename[0].stem) + ".bam")
 
-    if DEBUG_MODE:
-        print("bowtie2 -p " + str(cores) + " -x " + index_basename + " " + file_str + " | " + "samtools view -bS - > " + output_str)
-        continue
+        if DEBUG_MODE:
+            print("bowtie2 -p " + str(cores) + " -x " + index_basename + " -1" + file_str1 + " -2" + file_str2 + " | " + "samtools view -bS - > " + output_str)
+            continue
 
-    print("Aligning " + file_str + "...")
-    os.system("bowtie2 -p " + str(cores) + " -x " + index_basename + " " + file_str + " | " + "samtools view -bS - > " + output_str)
+        print("Aligning " + file_str1 + " and " + file_str2 + "...")
+        os.system("bowtie2 -p " + str(cores) + " -x " + index_basename + " -1" + file_str1 + " -2" + file_str2 + " | " + "samtools view -bS - > " + output_str)
+        
+    else:
+        file_str = str(filename)
+        output_str = os.path.join(output_dir, str(filename.stem) + ".bam")
+
+        if DEBUG_MODE:
+            print("bowtie2 -p " + str(cores) + " -x " + index_basename + " " + file_str + " | " + "samtools view -bS - > " + output_str)
+            continue
+
+        print("Aligning " + file_str + "...")
+        os.system("bowtie2 -p " + str(cores) + " -x " + index_basename + " " + file_str + " | " + "samtools view -bS - > " + output_str)
