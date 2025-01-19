@@ -31,7 +31,7 @@ import multiprocessing as mp
 # Parse the command line arguments
 parser = argparse.ArgumentParser()
 parser.add_argument("fastq_list", help="Path to a list of FASTQ files to be analyzed.\nNOTE: The list should contain a list of FASTQ files in one column. If using relative paths, the paths should be relative to the current working directory.")
-parser.add_argument("-o", "--output_dir", help="Path to directory to which the FASTQC output should be written.\nIf no path is provided, the FASTQC output will be written to the same current working directory.")
+parser.add_argument("-o", "--output_dir", help="Path to directory to which the FASTQC output should be written.\nIf no path is provided, the FASTQC output will be written to the current working directory.")
 parser.add_argument("-c", "--cores", type=int, default=1, help="Number of cores to use. Default is 1.")
 parser.add_argument("-s", "--simultaneous", action="store_true", help="If provided, the FASTQC jobs will be run simultaneously.")
 args = parser.parse_args()
