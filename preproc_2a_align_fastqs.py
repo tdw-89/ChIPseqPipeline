@@ -31,7 +31,13 @@ import os
 import argparse
 import multiprocessing as mp
 
+# Helper functions:
+def contains_index(index_dir):
+    for fn in os.listdir(index_dir):
+        if fn.endswith(".bt2"):
+            return True
 
+    return False
 
 # Parse the arguments
 parser = argparse.ArgumentParser()
@@ -80,13 +86,9 @@ os.environ["BOWTIE2_INDEXES"] = args.bowtie_index
 # Get the basename of the bowtie index files
     # Read the name of the first file ending in .bt2
 index_basename = None
-for filename in os.listdir(args.bowtie_index):
-    if filename.endswith(".bt2"):
-        index_basename = filename.split(".")[0]
-        break
-    else:
-        print("No bowtie index files were found in " + args.bowtie_index + ".")
-        exit(1)
+if not contains_index(args.bowtie_index):
+    print("No bowtie index files were found in " + args.bowtie_index + ".")
+    exit(1)
 
 # Read the FASTQ files from the list
 fastq_files = []
