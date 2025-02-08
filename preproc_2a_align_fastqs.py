@@ -117,11 +117,12 @@ for filename in fastq_files:
         file_str2 = str(filename[1])
         output_str = os.path.join(output_dir, str(filename[0].stem) + ".bam")
 
+
+        print("Aligning " + file_str1 + " and " + file_str2 + "...")
         if DEBUG_MODE:
             print("bowtie2 -p " + str(cores) + " -x " + index_basename + " -1" + file_str1 + " -2" + file_str2 + " | " + "samtools view -bS - > " + output_str)
             continue
-
-        print("Aligning " + file_str1 + " and " + file_str2 + "...")
+        
         os.system("bowtie2 -p " + str(cores) + " -x " + index_basename + " -1" + file_str1 + " -2" + file_str2 + " | " + "samtools view -bS - > " + output_str)
         print("Aligned " + file_str1 + " and " + file_str2 + " !")
         
@@ -129,10 +130,10 @@ for filename in fastq_files:
         file_str = str(filename)
         output_str = os.path.join(output_dir, str(filename.stem) + ".bam")
 
+        print("Aligning " + file_str + "...")
         if DEBUG_MODE:
             print("bowtie2 -p " + str(cores) + " -x " + index_basename + " " + file_str + " | " + "samtools view -bS - > " + output_str)
             continue
 
-        print("Aligning " + file_str + "...")
         os.system("bowtie2 -p " + str(cores) + " -x " + index_basename + " " + file_str + " | " + "samtools view -bS - > " + output_str)
         print("Aligned " + file_str + " !")
