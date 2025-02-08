@@ -32,12 +32,12 @@ import argparse
 import multiprocessing as mp
 
 # Helper functions:
-def contains_index(index_dir):
+def find_index_file(index_dir):
     for fn in os.listdir(index_dir):
-        if fn.endswith(".bt2"):
-            return True
+        if fn.endswith(".rev.2.bt2"):
+            return fn[:-10]
 
-    return False
+    return None
 
 # Parse the arguments
 parser = argparse.ArgumentParser()
@@ -85,8 +85,8 @@ os.environ["BOWTIE2_INDEXES"] = args.bowtie_index
 
 # Get the basename of the bowtie index files
     # Read the name of the first file ending in .bt2
-index_basename = None
-if not contains_index(args.bowtie_index):
+index_basename = find_index_file(args.bowtie_index)
+if index_basename is None:
     print("No bowtie index files were found in " + args.bowtie_index + ".")
     exit(1)
 
@@ -98,8 +98,7 @@ with open(fastq_list, "r") as f:
             # If paired-end, split each line
             reads = line.split(',')
             assert len(reads) == 2, "ERROR: Paired-end FASTQ files were specified, but " + str(len(reads)) + " were found on a line."
-            fastq_files.append(misc.clean_path(reads[0].strip()))
-            fastq_files.append(misc.clean_path(reads[1].strip()))
+            fastq_files.append((misc.clean_path(reads[0].strip()), misc.clean_path(reads[1].strip())))
         else:
             # If single-end, read one line at a time
             fastq_files.append(misc.clean_path(line.strip()))
@@ -107,7 +106,7 @@ with open(fastq_list, "r") as f:
 if DEBUG_MODE:
     misc.print_check_files(fastq_files)
 
-misc.files_exist(fastq_files)
+misc.files_exist(fastq_files, args.paired_end)
 
 # Align the FASTQ files
 for filename in fastq_files:
@@ -124,6 +123,7 @@ for filename in fastq_files:
 
         print("Aligning " + file_str1 + " and " + file_str2 + "...")
         os.system("bowtie2 -p " + str(cores) + " -x " + index_basename + " -1" + file_str1 + " -2" + file_str2 + " | " + "samtools view -bS - > " + output_str)
+        print("Aligned " + file_str1 + " and " + file_str2 + " !")
         
     else:
         file_str = str(filename)
@@ -135,3 +135,4 @@ for filename in fastq_files:
 
         print("Aligning " + file_str + "...")
         os.system("bowtie2 -p " + str(cores) + " -x " + index_basename + " " + file_str + " | " + "samtools view -bS - > " + output_str)
+        print("Aligned " + file_str + " !")

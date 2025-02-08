@@ -38,11 +38,16 @@ def print_check_files(file_list):
         print(str(filename) + ": " + str(os.path.exists(filename)))
     print()
 
-def files_exist(file_list):
+def files_exist(file_list, paired_end=False):
     """Check if each file in the list exists."""
     missing_files = []
     for filename in file_list:
-        if not os.path.exists(filename):
+        if paired_end:
+            if not os.path.exists(filename[0]):
+                missing_files.append(filename[0])
+            if not os.path.exists(filename[1]):
+                missing_files.append(filename[1])
+        elif not os.path.exists(filename):
             missing_files.append(filename)
     
     if len(missing_files) > 0:
