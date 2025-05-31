@@ -14,10 +14,6 @@ You can also optionally specify the number of cores to use.
 REQUIRED SOFTWARE:
     - Trim Galore (invokable as "trim_galore")
 """
-
-# For debugging:
-DEBUG_MODE = False
-
 # Custom library (see util_misc.py):
 import utils.util_misc as misc
 
@@ -26,6 +22,10 @@ import os
 import subprocess as sp
 import argparse
 import multiprocessing as mp
+
+# For debugging:
+DEBUG_MODE = False
+
 
 
 

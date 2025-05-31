@@ -15,10 +15,6 @@ REQUIRED SOFTWARE:
     - FASTQC (invokable as "fastqc")
     - MultiQC (invokable as "multiqc")
 """
-
-# For debugging:
-DEBUG_MODE = False
-
 # Custom library (see util_misc.py):
 import utils.util_misc as misc
 
@@ -27,6 +23,9 @@ import os
 import subprocess as sp
 import argparse
 import multiprocessing as mp
+
+# For debugging:
+DEBUG_MODE = False
 
 # Parse the command line arguments
 parser = argparse.ArgumentParser()
