@@ -26,9 +26,6 @@ import multiprocessing as mp
 # For debugging:
 DEBUG_MODE = False
 
-
-
-
 # Parse the arguments
 parser = argparse.ArgumentParser()
 parser.add_argument("fastq_list", help="Path to a list of FASTQ files to be trimmed.\nNOTE: The list should contain a list of FASTQ files in one column. If using relative paths, the paths should be relative to the current working directory.")
